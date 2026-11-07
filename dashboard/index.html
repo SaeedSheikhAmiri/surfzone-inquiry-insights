@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link data-x href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg:#f3f3f0; --surface:#fcfcfb; --border:#e6e5e0; --grid:#ecebe7;
+    --text:#0b0b0b; --text2:#52514e; --muted:#8a8983;
+    --accent:#2a78d6; --accent-ink:#ffffff;
+    --b200:#9ec5f4; --b250:#86b6ef; --b350:#5598e7; --b450:#2a78d6; --b550:#1c5cab;
+    --orange:#eb6834; --aqua:#1baf7a;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+    --chip:#efeeea; --shadow:0 1px 2px rgba(16,16,15,.04), 0 4px 16px rgba(16,16,15,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg:#111110; --surface:#1a1a19; --border:#2c2c2a; --grid:#2a2a28;
+      --text:#ffffff; --text2:#c3c2b7; --muted:#8f8e86;
+      --accent:#3987e5; --accent-ink:#ffffff;
+      --b200:#184f95; --b250:#1c5cab; --b350:#256abf; --b450:#3987e5; --b550:#6da7ec;
+      --orange:#d95926; --aqua:#199e70; --chip:#252523; --shadow:none;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#111110; --surface:#1a1a19; --border:#2c2c2a; --grid:#2a2a28;
+    --text:#ffffff; --text2:#c3c2b7; --muted:#8f8e86;
+    --accent:#3987e5; --accent-ink:#ffffff;
+    --b200:#184f95; --b250:#1c5cab; --b350:#256abf; --b450:#3987e5; --b550:#6da7ec;
+    --orange:#d95926; --aqua:#199e70; --chip:#252523; --shadow:none;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  button { font:inherit; border:0; border-radius:10px; padding:10px 18px; cursor:pointer; font-weight:600; }
+  .primary { background:var(--accent); color:var(--accent-ink); }
+  .secondary { background:var(--chip); color:var(--text); }
+  button:disabled { opacity:.5; cursor:default; }
+  .num { font-variant-numeric:tabular-nums; }
+
+  /* ---------- Setup ---------- */
+  .setup { padding:56px 16px; }
+  .setup .card { max-width:520px; margin:0 auto; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:32px; box-shadow:var(--shadow); }
+  .eyebrow { font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); }
+  .setup h1 { font-size:24px; margin:6px 0 4px; letter-spacing:-.01em; }
+  .sub { color:var(--text2); margin:0 0 22px; }
+  .who { color:var(--text2); }
+  .actions { margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; }
+  .box { margin-top:20px; padding:14px 16px; border-radius:10px; background:var(--chip); line-height:1.55; display:none; }
+  .box.err { color:var(--critical); }
+  .fine { font-size:12px; color:var(--muted); margin-top:26px; line-height:1.7; border-top:1px solid var(--border); padding-top:14px; }
+
+  /* ---------- Dashboard ---------- */
+  .dash { max-width:1180px; margin:0 auto; padding:32px 24px 48px; }
+  .top { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  .top h1 { font-size:28px; margin:6px 0 2px; letter-spacing:-.02em; }
+  .meta { color:var(--muted); font-size:13px; }
+  .ghost { display:inline-block; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:10px; padding:9px 14px; font-weight:600; }
+  .ghost:hover { text-decoration:none; border-color:var(--muted); }
+
+  .banner { display:none; align-items:center; gap:12px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:16px; }
+  .banner .txt { flex:1; min-width:220px; color:var(--text2); }
+  .banner .txt b { color:var(--text); }
+  .banner.err { border-color:var(--critical); }
+  .pulse { width:10px; height:10px; border-radius:50%; background:var(--good); box-shadow:0 0 0 0 rgba(12,163,12,.5); animation:pulse 1.8s infinite; flex:none; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(12,163,12,.45);} 70%{box-shadow:0 0 0 9px rgba(12,163,12,0);} 100%{box-shadow:0 0 0 0 rgba(12,163,12,0);} }
+  .progress { flex-basis:100%; height:6px; background:var(--grid); border-radius:6px; overflow:hidden; }
+  .progress i { display:block; height:100%; background:var(--accent); border-radius:6px; transition:width .6s; }
+  .linkbtn { background:none; padding:4px 0; color:var(--accent); font-weight:600; }
+
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); }
+  .kpi .l { color:var(--text2); font-size:13px; font-weight:500; }
+  .kpi .v { font-size:30px; font-weight:700; letter-spacing:-.02em; margin:6px 0 2px; }
+  .kpi .s { color:var(--muted); font-size:12px; }
+
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:20px 22px; box-shadow:var(--shadow); min-width:0; }
+  .span2 { grid-column:span 2; }
+  .card h2 { font-size:15px; margin:0; font-weight:600; letter-spacing:-.005em; }
+  .card .insight { color:var(--text2); margin:4px 0 16px; font-size:13px; }
+  .card .insight b { color:var(--text); font-weight:600; }
+  .empty { color:var(--muted); padding:24px 0; text-align:center; font-size:13px; }
+
+  .rows { display:flex; flex-direction:column; gap:10px; }
+  .row { display:grid; grid-template-columns:140px 1fr auto; align-items:center; gap:12px; }
+  .row .lab { color:var(--text2); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .track { height:22px; position:relative; }
+  .bar { height:100%; border-radius:0 4px 4px 0; min-width:3px; transition:width .5s; }
+  .row .val { font-size:13px; color:var(--text); text-align:right; white-space:nowrap; }
+  .row .val span { color:var(--muted); margin-left:6px; }
+
+  .funnel .row { grid-template-columns:150px 1fr 120px; }
+  .funnel .bar { height:34px; border-radius:0 6px 6px 0; }
+  .funnel .track { height:34px; }
+  .drop { margin-left:162px; color:var(--muted); font-size:12px; margin-top:-4px; margin-bottom:-2px; }
+
+  .legend { display:flex; gap:16px; font-size:12px; color:var(--text2); margin:-6px 0 10px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  svg text { font-family:inherit; }
+
+  .list { display:flex; flex-direction:column; }
+  .item { display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:11px 0; border-top:1px solid var(--grid); }
+  .item:first-child { border-top:0; padding-top:0; }
+  .item .n { font-weight:600; }
+  .item .p { color:var(--text2); font-size:13px; grid-column:1; }
+  .item .r { grid-row:1 / span 2; grid-column:2; text-align:right; font-size:12px; color:var(--muted); }
+  .chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; background:var(--chip); color:var(--text2); padding:3px 8px; border-radius:999px; margin-bottom:4px; }
+  .chip .dot { width:7px; height:7px; }
+  .more { color:var(--muted); font-size:12px; margin-top:10px; }
+
+  footer { text-align:center; color:var(--muted); font-size:12px; margin-top:28px; }
+  .tip { position:fixed; pointer-events:none; background:var(--text); color:var(--bg); font-size:12px; padding:7px 10px; border-radius:8px; opacity:0; transition:opacity .12s; z-index:10; max-width:260px; }
+
+  @media (max-width: 960px) { .kpis { grid-template-columns:repeat(2,1fr); } .kpis .kpi:first-child { grid-column:span 2; } }
+  @media (max-width: 760px) {
+    .dash { padding:20px 16px 36px; }
+    .grid { grid-template-columns:1fr; } .span2 { grid-column:auto; }
+    .row, .funnel .row { grid-template-columns:96px 1fr auto; }
+    .drop { margin-left:108px; }
+    .top h1 { font-size:23px; }
+  }
+</style>
+</head>
+<body><div style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:20;background:#fab219;color:#0b0b0b;font:600 12px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.15)">SAMPLE DATA — design preview only</div>
+
+<div id="setup" class="setup">
+  <div class="card">
+    <div class="eyebrow">Inquiry Insights</div>
+    <h1>SurfZone Engineering</h1>
+    <p class="sub">One-time setup · about 2 minutes</p>
+    <div class="who" id="who">Checking your account…</div>
+    <div class="actions">
+      <button id="start" class="primary" disabled onclick="start()">Start</button>
+    </div>
+    <div class="box" id="box"></div>
+    <p class="fine">
+      Read-only: nothing is sent, changed or deleted in your mailbox.<br>
+      Results are saved to a Google Sheet in your own Drive.<br>
+      You can disconnect at any time from myaccount.google.com/permissions.<br>
+      Jamz Flow
+    </p>
+  </div>
+</div>
+
+<div id="dash" class="dash" style="display:none">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Inquiry Insights</div>
+      <h1 id="client">SurfZone Engineering</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <a id="sheetLink" class="ghost" target="_blank" href="#">Open data sheet ↗</a>
+  </header>
+
+  <div id="banner" class="banner"></div>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <article class="card span2 funnel">
+      <h2>From inquiry to won project</h2>
+      <p class="insight" id="funnelInsight"></p>
+      <div id="funnel"></div>
+    </article>
+    <article class="card">
+      <h2>Where inquiries come from</h2>
+      <p class="insight" id="sourcesInsight"></p>
+      <div id="sources"></div>
+    </article>
+    <article class="card">
+      <h2>Why inquiries were lost</h2>
+      <p class="insight" id="reasonsInsight"></p>
+      <div id="reasons"></div>
+    </article>
+    <article class="card span2">
+      <h2>Inquiries per month</h2>
+      <p class="insight" id="monthsInsight"></p>
+      <div class="legend"><span><i style="background:var(--b550)"></i>Won</span><span><i style="background:var(--b200)"></i>Not won (yet)</span></div>
+      <div id="months"></div>
+    </article>
+    <article class="card">
+      <h2>Reply speed vs. win rate</h2>
+      <p class="insight" id="speedInsight"></p>
+      <div id="speed"></div>
+    </article>
+    <article class="card">
+      <h2>Needs follow-up</h2>
+      <p class="insight" id="attentionInsight"></p>
+      <div id="attention"></div>
+    </article>
+  </section>
+  <footer>Inquiry Insights · Powered by Jamz Flow</footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>window.google={script:{run:(function(){var h={};var api={withSuccessHandler:function(f){h.s=f;return api},withFailureHandler:function(f){return api},
+getStatus:function(){var s=h.s;setTimeout(function(){s(DATA.status)},0)},getDashboard:function(){var s=h.s;setTimeout(function(){s(DATA)},0)}};return api})()}};var DATA={"status": {"user": "contacts@surfzoneengineering.com", "allowed": true, "state": "running", "sheetUrl": "#", "scanned": 1240, "inquiries": 318, "estimate": 2100, "message": ""}, "empty": false, "clientName": "SurfZone Engineering", "sheetUrl": "#", "checked": 1240, "updated": "Sep 27, 2026 \u00b7 2:40 PM", "kpi": {"inquiries": 318, "won": 71, "lost": 201, "open": 46, "noReply": 58, "medianReply": 5.4, "wonValue": 186500, "review": 9}, "funnel": {"inquiries": 318, "replied": 260, "proposal": 164, "won": 71}, "sources": [{"label": "Google search", "count": 112, "won": 24}, {"label": "Word of mouth / referral", "count": 74, "won": 29}, {"label": "Unknown", "count": 61, "won": 8}, {"label": "Website", "count": 43, "won": 7}, {"label": "Yelp", "count": 19, "won": 2}, {"label": "AI search", "count": 9, "won": 1}], "reasons": [{"label": "Never responded", "count": 82}, {"label": "No reply sent", "count": 41}, {"label": "Price", "count": 33}, {"label": "Out of scope", "count": 19}, {"label": "Went with another firm", "count": 12}, {"label": "Timing", "count": 8}, {"label": "Unknown", "count": 6}], "response": [{"label": "Under 1 hour", "count": 74, "won": 31}, {"label": "1\u20134 hours", "count": 68, "won": 19}, {"label": "4\u201324 hours", "count": 71, "won": 14}, {"label": "1\u20133 days", "count": 31, "won": 5}, {"label": "Over 3 days", "count": 16, "won": 2}, {"label": "Never replied", "count": 58, "won": 0}], "months": [{"key": "2024-09", "count": 16, "won": 2}, {"key": "2024-10", "count": 18, "won": 6}, {"key": "2024-11", "count": 7, "won": 1}, {"key": "2024-12", "count": 9, "won": 2}, {"key": "2025-01", "count": 7, "won": 1}, {"key": "2025-02", "count": 7, "won": 1}, {"key": "2025-03", "count": 19, "won": 4}, {"key": "2025-04", "count": 8, "won": 1}, {"key": "2025-05", "count": 8, "won": 2}, {"key": "2025-06", "count": 7, "won": 1}, {"key": "2025-07", "count": 13, "won": 1}, {"key": "2025-08", "count": 18, "won": 1}, {"key": "2025-09", "count": 13, "won": 1}, {"key": "2025-10", "count": 10, "won": 2}, {"key": "2025-11", "count": 19, "won": 2}, {"key": "2025-12", "count": 9, "won": 3}, {"key": "2026-01", "count": 15, "won": 5}, {"key": "2026-02", "count": 11, "won": 1}, {"key": "2026-03", "count": 12, "won": 3}, {"key": "2026-04", "count": 9, "won": 3}, {"key": "2026-05", "count": 8, "won": 1}, {"key": "2026-06", "count": 12, "won": 4}, {"key": "2026-07", "count": 19, "won": 3}, {"key": "2026-08", "count": 20, "won": 5}], "attention": [{"name": "Daniel Okafor", "project": "Beam removal, kitchen wall", "status": "New inquiry", "quietDays": 6, "link": "#", "summary": ""}, {"name": "Priya Raman", "project": "Deck structural review", "status": "Waiting for information", "quietDays": 4, "link": "#", "summary": ""}, {"name": "Mark Chen", "project": "Foundation crack assessment", "status": "Proposal sent", "quietDays": 3, "link": "#", "summary": ""}, {"name": "Laura Bennett", "project": "Pre-purchase inspection", "status": "Proposal sent", "quietDays": 1, "link": "#", "summary": ""}, {"name": "Hollis Builders LLC", "project": "Roof framing letter", "status": "New inquiry", "quietDays": 0, "link": "#", "summary": ""}], "attentionTotal": 46};</script>
+<script>
+  var poll = null, lastStatus = null, lastData = null, rsz = null;
+  window.addEventListener('resize', function () { clearTimeout(rsz); rsz = setTimeout(function () { if (lastData) renderMonths(lastData); }, 150); });
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function hours(h) {
+    if (h === null || h === undefined) return '—';
+    if (h < 1) return Math.max(1, Math.round(h * 60)) + ' min';
+    if (h < 48) return (Math.round(h * 10) / 10) + ' h';
+    return (Math.round(h / 24 * 10) / 10) + ' days';
+  }
+  function money(n) { return '$' + fmt(Math.round(n)); }
+  function monthLabel(key, withYear) {
+    var p = key.split('-'), m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Number(p[1]) - 1];
+    return withYear === 'long' ? m + ' ' + p[0] : m + ' ’' + p[0].slice(2);
+  }
+
+  /* ---------- tooltip ---------- */
+  document.addEventListener('mousemove', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-tip]') : null, tip = $('tip');
+    if (!t) { tip.style.opacity = 0; return; }
+    tip.innerHTML = t.getAttribute('data-tip');
+    var x = e.clientX + 14, y = e.clientY + 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    if (x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > window.innerHeight - 8) y = e.clientY - h - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1;
+  });
+
+  /* ---------- setup view ---------- */
+  function showBox(html, isErr) { var b = $('box'); b.innerHTML = html; b.className = 'box' + (isErr ? ' err' : ''); b.style.display = 'block'; }
+
+  function renderStatus(s) {
+    lastStatus = s;
+    if (!s.allowed) {
+      $('setup').style.display = 'block'; $('dash').style.display = 'none';
+      $('who').textContent = 'Signed in as ' + s.user;
+      $('start').disabled = true;
+      showBox('Please open this link while signed in with your @' + esc(s.domain) + ' account.', true);
+      return;
+    }
+    if (s.state === 'new' || !s.sheetUrl) {
+      $('setup').style.display = 'block'; $('dash').style.display = 'none';
+      $('who').textContent = 'Signed in as ' + s.user;
+      $('start').disabled = false;
+      showBox(s.estimate !== null ? 'About <b>' + fmt(s.estimate) + '</b> conversations to review. Press Start when ready.' : 'Checking your inbox size… you can press Start any time.');
+      if (s.estimate === null) google.script.run.withSuccessHandler(renderStatus).withFailureHandler(fail).getEstimate();
+      return;
+    }
+    $('setup').style.display = 'none'; $('dash').style.display = 'block';
+    loadDashboard();
+  }
+
+  function fail(e) {
+    var msg = esc(e && e.message ? e.message : e);
+    if ($('dash').style.display === 'block') { var b = $('banner'); b.className = 'banner err'; b.style.display = 'flex'; b.innerHTML = '<span class="dot" style="background:var(--critical)"></span><span class="txt">' + msg + '</span>'; }
+    else { $('start').disabled = false; showBox(msg, true); }
+  }
+  function refresh() { google.script.run.withSuccessHandler(renderStatus).withFailureHandler(fail).getStatus(); }
+  function start() { $('start').disabled = true; showBox('Starting…'); google.script.run.withSuccessHandler(renderStatus).withFailureHandler(fail).startScan(); }
+  function pause() { google.script.run.withSuccessHandler(function () { loadDashboard(); }).withFailureHandler(fail).pauseScan(); }
+  function resume() { google.script.run.withSuccessHandler(function () { loadDashboard(); }).withFailureHandler(fail).startScan(); }
+  function loadDashboard() { google.script.run.withSuccessHandler(renderDashboard).withFailureHandler(fail).getDashboard(); }
+
+  /* ---------- dashboard ---------- */
+  function renderDashboard(d) {
+    var s = d.status;
+    $('meta').textContent = 'Updated ' + (d.updated || '') + (d.checked ? ' · ' + fmt(d.checked) + ' conversations reviewed' : '');
+    if (d.sheetUrl) $('sheetLink').href = d.sheetUrl;
+    renderBanner(s, d);
+    renderKpis(d);
+    lastData = d;
+    renderFunnel(d); renderSources(d); renderReasons(d); renderMonths(d); renderSpeed(d); renderAttention(d);
+    clearTimeout(poll);
+    if (s.state === 'running') poll = setTimeout(loadDashboard, 60000);
+  }
+
+  function renderBanner(s, d) {
+    var b = $('banner'), note = s.message ? ' <span style="color:var(--serious)">' + esc(s.message) + '</span>' : '';
+    b.className = 'banner';
+    if (s.state === 'running') {
+      var p = s.estimate ? Math.min(100, pct(s.scanned, s.estimate)) : null;
+      b.innerHTML = '<span class="pulse"></span><span class="txt"><b>Reading your inbox</b> — ' + fmt(s.scanned) + (s.estimate ? ' of about ' + fmt(s.estimate) : '') +
+        ' conversations so far. The numbers below grow as it goes; you can close this page.' + note + '</span>' +
+        '<button class="linkbtn" onclick="pause()">Pause</button>' + (p !== null ? '<div class="progress"><i style="width:' + p + '%"></i></div>' : '');
+    } else if (s.state === 'paused') {
+      b.innerHTML = '<span class="dot" style="background:var(--warning)"></span><span class="txt"><b>Paused</b> — ' + fmt(s.scanned) + ' conversations reviewed so far.' + note + '</span><button class="primary" onclick="resume()">Resume</button>';
+    } else if (s.state === 'error') {
+      b.className = 'banner err';
+      b.innerHTML = '<span class="dot" style="background:var(--critical)"></span><span class="txt"><b>Stopped</b> — please let Jamz Flow know.' + note + '</span><button class="secondary" onclick="resume()">Try again</button>';
+    } else { b.style.display = 'none'; return; }
+    b.style.display = 'flex';
+  }
+
+  function kpi(label, value, sub, tip) {
+    return '<div class="kpi"' + (tip ? ' data-tip="' + esc(tip) + '"' : '') + '><div class="l">' + label + '</div><div class="v num">' + value + '</div><div class="s">' + (sub || '&nbsp;') + '</div></div>';
+  }
+  function renderKpis(d) {
+    var k = d.kpi || {};
+    $('kpis').innerHTML =
+      kpi('Inquiries', fmt(k.inquiries), d.checked ? 'found in ' + fmt(d.checked) + ' conversations' : '') +
+      kpi('Won projects', fmt(k.won), k.wonValue ? money(k.wonValue) + ' in quoted fees' : 'approved, scheduled or completed') +
+      kpi('Win rate', pct(k.won, k.inquiries) + '%', fmt(k.open) + ' still open') +
+      kpi('Never got a reply', fmt(k.noReply), k.inquiries ? pct(k.noReply, k.inquiries) + '% of inquiries' : '', 'Inquiries with no reply from your team in the thread') +
+      kpi('Typical first reply', hours(k.medianReply), 'median time to first answer');
+  }
+
+  function barRow(label, value, max, color, valText, tip, cls) {
+    var w = max ? Math.max(value ? 1.5 : 0, value / max * 100) : 0;
+    return '<div class="row ' + (cls || '') + '"><div class="lab" title="' + esc(label) + '">' + esc(label) + '</div>' +
+      '<div class="track" data-tip="' + esc(tip) + '"><div class="bar" style="width:' + w + '%;background:' + color + '"></div></div>' +
+      '<div class="val num">' + valText + '</div></div>';
+  }
+  function none(msg) { return '<div class="empty">' + (msg || 'Appears once inquiries are found.') + '</div>'; }
+
+  function renderFunnel(d) {
+    var f = d.funnel || {}, total = f.inquiries || 0;
+    if (!total) { $('funnel').innerHTML = none(); $('funnelInsight').textContent = ''; return; }
+    var steps = [
+      { l: 'Inquiries', v: total, c: 'var(--b250)' },
+      { l: 'Got a reply', v: f.replied, c: 'var(--b350)' },
+      { l: 'Proposal sent', v: f.proposal, c: 'var(--b450)' },
+      { l: 'Won', v: f.won, c: 'var(--b550)' }
+    ];
+    var drops = ['never got a reply', 'did not get to a proposal', 'did not go ahead'];
+    var h = '<div class="rows">';
+    steps.forEach(function (s, i) {
+      h += barRow(s.l, s.v, total, s.c, '<b>' + fmt(s.v) + '</b><span>' + pct(s.v, total) + '%</span>',
+        '<b>' + s.l + '</b><br>' + fmt(s.v) + ' of ' + fmt(total) + ' inquiries (' + pct(s.v, total) + '%)');
+      if (i < steps.length - 1) {
+        var lostN = Math.max(0, s.v - steps[i + 1].v);
+        h += '<div class="drop">↓ ' + fmt(lostN) + ' ' + drops[i] + '</div>';
+      }
+    });
+    $('funnel').innerHTML = h + '</div>';
+    var gaps = [total - f.replied, f.replied - f.proposal, f.proposal - f.won];
+    var worst = gaps.indexOf(Math.max.apply(null, gaps));
+    var where = ['before anyone replied', 'between the first reply and a proposal', 'after the proposal was sent'][worst];
+    $('funnelInsight').innerHTML = '<b>' + pct(f.won, total) + '%</b> of inquiries became projects. The biggest drop happens <b>' + where + '</b> (' + fmt(gaps[worst]) + ' inquiries).';
+  }
+
+  function renderSources(d) {
+    var list = d.sources || [];
+    if (!list.length) { $('sources').innerHTML = none(); $('sourcesInsight').textContent = ''; return; }
+    var max = list[0].count, total = list.reduce(function (a, x) { return a + x.count; }, 0);
+    $('sources').innerHTML = '<div class="rows">' + list.map(function (s) {
+      return barRow(s.label, s.count, max, 'var(--b450)', '<b>' + fmt(s.count) + '</b><span>' + pct(s.won, s.count) + '% won</span>',
+        '<b>' + esc(s.label) + '</b><br>' + fmt(s.count) + ' inquiries · ' + fmt(s.won) + ' won (' + pct(s.won, s.count) + '%)');
+    }).join('') + '</div>';
+    var known = list.filter(function (s) { return s.label !== 'Unknown'; });
+    var top = known[0];
+    var unk = list.filter(function (s) { return s.label === 'Unknown'; })[0];
+    var txt = top ? '<b>' + esc(top.label) + '</b> brings the most inquiries (' + pct(top.count, total) + '%).' : '';
+    if (unk && unk.count) txt += ' For <b>' + pct(unk.count, total) + '%</b> the source was never mentioned — worth asking every new client.';
+    $('sourcesInsight').innerHTML = txt;
+  }
+
+  function renderReasons(d) {
+    var list = d.reasons || [];
+    if (!list.length) { $('reasons').innerHTML = none((d.kpi && d.kpi.inquiries) ? 'No lost inquiries yet.' : null); $('reasonsInsight').textContent = ''; return; }
+    var max = list[0].count, total = list.reduce(function (a, x) { return a + x.count; }, 0);
+    $('reasons').innerHTML = '<div class="rows">' + list.map(function (r) {
+      return barRow(r.label, r.count, max, 'var(--orange)', '<b>' + fmt(r.count) + '</b><span>' + pct(r.count, total) + '%</span>',
+        '<b>' + esc(r.label) + '</b><br>' + fmt(r.count) + ' of ' + fmt(total) + ' lost inquiries');
+    }).join('') + '</div>';
+    $('reasonsInsight').innerHTML = '<b>' + fmt(total) + '</b> inquiries were lost. Most common reason: <b>' + esc(list[0].label) + '</b> (' + pct(list[0].count, total) + '%).';
+  }
+
+  function renderMonths(d) {
+    var m = d.months || [];
+    if (!m.length) { $('months').innerHTML = none(); $('monthsInsight').textContent = ''; return; }
+    var W = Math.max(280, $('months').clientWidth || 1000), H = W < 600 ? 180 : 220, padL = 30, padB = 26, padT = 8, n = m.length;
+    var max = Math.max.apply(null, m.map(function (x) { return x.count; })) || 1;
+    var step = max <= 5 ? 1 : Math.ceil(max / 4 / 5) * 5, top = Math.ceil(max / step) * step;
+    var plotH = H - padB - padT, slot = (W - padL) / n, bw = Math.max(4, Math.min(34, slot * 0.62));
+    var y = function (v) { return padT + plotH - v / top * plotH; };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="display:block;max-width:100%" role="img" aria-label="Inquiries per month">';
+    for (var t = 0; t <= top; t += step) {
+      svg += '<line x1="' + padL + '" x2="' + W + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="var(--grid)" stroke-width="1"/>' +
+        '<text x="' + (padL - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)">' + t + '</text>';
+    }
+    var every = Math.max(1, Math.ceil(46 / slot));
+    m.forEach(function (x, i) {
+      var cx = padL + slot * i + slot / 2, x0 = cx - bw / 2;
+      var hw = x.won / top * plotH, ho = (x.count - x.won) / top * plotH, base = padT + plotH;
+      var tip = '<b>' + monthLabel(x.key, 'long') + '</b><br>' + fmt(x.count) + ' inquiries · ' + fmt(x.won) + ' won';
+      svg += '<g data-tip="' + esc(tip) + '"><rect x="' + (cx - slot / 2) + '" y="' + padT + '" width="' + slot + '" height="' + plotH + '" fill="transparent"/>';
+      if (hw > 0) svg += '<path d="' + barPath(x0, base - hw, bw, hw, ho > 0 ? 0 : 4) + '" fill="var(--b550)"/>';
+      if (ho > 0) svg += '<path d="' + barPath(x0, base - hw - ho - (hw > 0 ? 0 : 0), bw, Math.max(0, ho - (hw > 0 ? 2 : 0)), 4) + '" fill="var(--b200)"/>';
+      svg += '</g>';
+      if (i % every === 0) svg += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle" font-size="11" fill="var(--muted)">' + monthLabel(x.key) + '</text>';
+    });
+    svg += '<line x1="' + padL + '" x2="' + W + '" y1="' + (padT + plotH) + '" y2="' + (padT + plotH) + '" stroke="var(--border)" stroke-width="1"/></svg>';
+    $('months').innerHTML = svg;
+    var best = m.reduce(function (a, x) { return x.count > a.count ? x : a; }, m[0]);
+    var last6 = m.slice(-6).reduce(function (a, x) { return a + x.count; }, 0), prev6 = m.slice(-12, -6).reduce(function (a, x) { return a + x.count; }, 0);
+    var trend = (m.length >= 12 && prev6) ? ' Last 6 months: <b>' + fmt(last6) + '</b> inquiries vs ' + fmt(prev6) + ' in the 6 before (' + (last6 >= prev6 ? '+' : '') + pct(last6 - prev6, prev6) + '%).' : '';
+    $('monthsInsight').innerHTML = 'Busiest month: <b>' + monthLabel(best.key, 'long') + '</b> with ' + fmt(best.count) + ' inquiries.' + trend;
+  }
+  /** Rect with only the top corners rounded (data-end), bottom square on the baseline. */
+  function barPath(x, y, w, h, r) {
+    if (h <= 0) return '';
+    r = Math.min(r, w / 2, h);
+    return 'M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z';
+  }
+
+  function renderSpeed(d) {
+    var list = (d.response || []).filter(function (b) { return b.count; });
+    if (!list.length) { $('speed').innerHTML = none(); $('speedInsight').textContent = ''; return; }
+    $('speed').innerHTML = '<div class="rows">' + list.map(function (b) {
+      var r = pct(b.won, b.count);
+      return barRow(b.label, r, 100, 'var(--aqua)', '<b>' + r + '%</b><span>' + fmt(b.count) + ' inq.</span>',
+        '<b>' + esc(b.label) + '</b><br>' + fmt(b.won) + ' of ' + fmt(b.count) + ' inquiries won (' + r + '%)');
+    }).join('') + '</div>';
+    var answered = list.filter(function (b) { return b.label !== 'Never replied' && b.count >= 3; });
+    if (answered.length >= 2) {
+      var f = answered[0], s = answered[answered.length - 1];
+      $('speedInsight').innerHTML = 'Replies within <b>' + esc(f.label.toLowerCase()) + '</b> win <b>' + pct(f.won, f.count) + '%</b> of the time; ' + esc(s.label.toLowerCase()) + ': <b>' + pct(s.won, s.count) + '%</b>.';
+    } else { $('speedInsight').textContent = 'Share of inquiries won, by how fast the first reply went out.'; }
+  }
+
+  var STATUS_DOT = { 'New inquiry': 'var(--critical)', 'Waiting for information': 'var(--warning)', 'Proposal sent': 'var(--accent)' };
+  function renderAttention(d) {
+    var list = d.attention || [];
+    if (!list.length) { $('attention').innerHTML = none((d.kpi && d.kpi.inquiries) ? 'Nothing waiting — every recent inquiry has moved forward.' : null); $('attentionInsight').textContent = ''; return; }
+    $('attentionInsight').innerHTML = '<b>' + fmt(d.attentionTotal) + '</b> open inquiries from the last few weeks. Longest-waiting first.';
+    list = list.slice(0, 6);
+    $('attention').innerHTML = '<div class="list">' + list.map(function (a) {
+      var q = a.quietDays === null ? '' : (a.quietDays === 0 ? 'active today' : 'quiet ' + a.quietDays + (a.quietDays === 1 ? ' day' : ' days'));
+      return '<div class="item"><div><span class="chip"><span class="dot" style="background:' + (STATUS_DOT[a.status] || 'var(--muted)') + '"></span>' + esc(a.status) + '</span>' +
+        '<div class="n">' + esc(a.name) + '</div></div>' +
+        '<div class="r">' + q + (a.link ? '<br><a href="' + esc(a.link) + '" target="_blank">Open email ↗</a>' : '') + '</div>' +
+        '<div class="p" title="' + esc(a.summary) + '">' + esc(a.project || a.summary) + '</div></div>';
+    }).join('') + '</div>' + (d.attentionTotal > list.length ? '<div class="more">+ ' + (d.attentionTotal - list.length) + ' more — filter Status in the data sheet</div>' : '');
+  }
+
+  refresh();
+</script>
+</body>
+</html>
